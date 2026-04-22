@@ -85,11 +85,11 @@ export default function AboSubgroupPage() {
   }
 
   return (
-    <div>
+    <div className="rounded-xl border border-card-border bg-card-bg p-6 shadow-sm">
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">ABO 아형 참조표</h1>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="mt-1 text-sm text-slate-500">
             ABO 아형별 혈청학적 반응 양상을 관리합니다.
           </p>
         </div>
@@ -107,7 +107,7 @@ export default function AboSubgroupPage() {
                   reload();
                   setEditMode(false);
                 }}
-                className="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-900"
+                className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-900"
               >
                 취소
               </button>
@@ -122,7 +122,7 @@ export default function AboSubgroupPage() {
           )}
           <button
             onClick={handleAdd}
-            className="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-900"
+            className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-900"
           >
             + 행 추가
           </button>
@@ -135,30 +135,30 @@ export default function AboSubgroupPage() {
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+      <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
         <table className="w-full border-collapse text-sm">
           <thead>
-            <tr className="border-b border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
-              <th rowSpan={2} className="border-r border-zinc-200 px-3 py-2 text-left font-semibold dark:border-zinc-800">
+            <tr className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900">
+              <th rowSpan={2} className="border-r border-slate-200 px-3 py-2 text-left font-semibold dark:border-slate-800">
                 아형
               </th>
-              <th colSpan={5} className="border-r border-zinc-200 px-3 py-2 text-center font-semibold dark:border-zinc-800">
+              <th colSpan={5} className="border-r border-slate-200 px-3 py-2 text-center font-semibold dark:border-slate-800">
                 혈구형 검사
               </th>
-              <th colSpan={3} className="border-r border-zinc-200 px-3 py-2 text-center font-semibold dark:border-zinc-800">
+              <th colSpan={3} className="border-r border-slate-200 px-3 py-2 text-center font-semibold dark:border-slate-800">
                 혈청형 검사
               </th>
-              <th rowSpan={2} className="border-r border-zinc-200 px-3 py-2 text-center font-semibold dark:border-zinc-800">
+              <th rowSpan={2} className="border-r border-slate-200 px-3 py-2 text-center font-semibold dark:border-slate-800">
                 타액
               </th>
-              <th rowSpan={2} className="border-r border-zinc-200 px-3 py-2 text-center font-semibold dark:border-zinc-800">
+              <th rowSpan={2} className="border-r border-slate-200 px-3 py-2 text-center font-semibold dark:border-slate-800">
                 전이효소
               </th>
               {editMode && <th rowSpan={2} className="px-3 py-2" />}
             </tr>
-            <tr className="border-b border-zinc-200 bg-zinc-50 text-xs dark:border-zinc-800 dark:bg-zinc-900">
+            <tr className="border-b border-slate-200 bg-slate-50 text-xs dark:border-slate-800 dark:bg-slate-900">
               {COLUMNS.slice(0, 8).map(col => (
-                <th key={col.key} className="border-r border-zinc-200 px-2 py-1 text-center font-medium dark:border-zinc-800">
+                <th key={col.key} className="border-r border-slate-200 px-2 py-1 text-center font-medium dark:border-slate-800">
                   {col.label}
                 </th>
               ))}
@@ -168,26 +168,26 @@ export default function AboSubgroupPage() {
             {list.map(row => {
               const edited = editing[row.id] ?? row;
               return (
-                <tr key={row.id} className="border-b border-zinc-100 dark:border-zinc-900">
-                  <td className="border-r border-zinc-200 px-3 py-2 font-medium dark:border-zinc-800">
+                <tr key={row.id} className="border-b border-slate-100 dark:border-slate-900">
+                  <td className="border-r border-slate-200 px-3 py-2 font-medium dark:border-slate-800">
                     {editMode ? (
                       <input
                         value={edited.name}
                         onChange={e => updateField(row.id, 'name', e.target.value)}
-                        className="w-20 rounded border border-zinc-300 px-1 py-0.5 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                        className="w-20 rounded border border-slate-300 px-1 py-0.5 text-sm dark:border-slate-700 dark:bg-slate-900"
                       />
                     ) : (
                       row.name
                     )}
                   </td>
                   {COLUMNS.map(col => (
-                    <td key={col.key} className="border-r border-zinc-200 px-2 py-2 text-center dark:border-zinc-800">
+                    <td key={col.key} className="border-r border-slate-200 px-2 py-2 text-center dark:border-slate-800">
                       {editMode ? (
                         <CodeSelect
                           groupId={col.codeGroup}
                           value={String(edited[col.key] ?? '')}
                           onChange={v => updateField(row.id, col.key, v)}
-                          className="w-24 rounded border border-zinc-300 px-1 py-0.5 text-center text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                          className="w-24 rounded border border-slate-300 px-1 py-0.5 text-center text-sm dark:border-slate-700 dark:bg-slate-900"
                         />
                       ) : (
                         String(row[col.key] ?? '')
@@ -209,7 +209,7 @@ export default function AboSubgroupPage() {
             })}
             {list.length === 0 && (
               <tr>
-                <td colSpan={11} className="px-4 py-8 text-center text-zinc-500">
+                <td colSpan={11} className="px-4 py-8 text-center text-slate-500">
                   등록된 아형이 없습니다. "+ 행 추가"로 시작하세요.
                 </td>
               </tr>
@@ -218,7 +218,7 @@ export default function AboSubgroupPage() {
         </table>
       </div>
 
-      <p className="mt-4 text-xs text-zinc-500">
+      <p className="mt-4 text-xs text-slate-500">
         편집 시 드롭다운 값은 <a href="/code" className="underline hover:text-blue-600">공통코드 관리 화면</a>에서 추가/수정할 수 있습니다
         (반응 강도: REACTION_STRENGTH, 타액: SALIVA_SUBSTANCE, 전이효소: TRANSFERASE).
       </p>

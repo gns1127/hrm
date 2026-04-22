@@ -269,7 +269,7 @@ const FormIcon = (
 
 export default function NewTestLandingPage() {
   return (
-    <div>
+    <div className="rounded-xl border border-card-border bg-card-bg p-6 shadow-sm">
       <div className="mb-8">
         <h1 className="mb-2 text-2xl font-bold">새 검사 시작</h1>
         <p className="text-sm text-stone-500 dark:text-stone-400">

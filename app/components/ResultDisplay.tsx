@@ -1,108 +1,226 @@
 'use client';
 
-import { AntibodyResult } from '@/app/types';
-import { ANTIGEN_GROUPS, ANTIGEN_DISPLAY_NAMES } from '@/app/lib/constants';
+import { useState, useEffect } from 'react';
+import { AntibodyIdentificationResult } from '@/app/types';
+import { PHASE_COLORS } from '@/app/lib/constants';
+import {
+  getDynamicAntigenGroups,
+  getDynamicAntigenDisplayNames,
+} from '@/app/lib/codeStorage';
 
 interface ResultDisplayProps {
-  results: AntibodyResult[];
+  results: AntibodyIdentificationResult; // { liss: RuleOutResult[], enzyme: RuleOutResult[] }
 }
 
 export default function ResultDisplay({ results }: ResultDisplayProps) {
-  const identified = results.filter(r => r.isIdentified);
+  const [antigenGroups, setAntigenGroups] = useState<{ name: string; antigens: string[] }[]>([]);
+  const [displayNames, setDisplayNames] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    setAntigenGroups(getDynamicAntigenGroups());
+    setDisplayNames(getDynamicAntigenDisplayNames());
+  }, []);
+
+  // LISS/Enzyme 의심 항원 (소거되지 않은 항원)
+  const lissSuspects = results.liss.filter(r => !r.isRuledOut);
+  const enzymeSuspects = results.enzyme.filter(r => !r.isRuledOut);
+
+  // 항원별 결과 매핑 (빠른 조회용)
+  const lissMap = new Map(results.liss.map(r => [r.antigen, r]));
+  const enzymeMap = new Map(results.enzyme.map(r => [r.antigen, r]));
+
+  const lissColors = PHASE_COLORS.LISS;
+  const enzymeColors = PHASE_COLORS.Enzyme;
 
   return (
     <div>
-      {/* 동정된 항체 요약 */}
-      <div className={`mb-4 rounded-lg p-4 ${
-        identified.length > 0
-          ? 'bg-red-50 border border-red-200 dark:bg-red-950 dark:border-red-800'
-          : 'bg-green-50 border border-green-200 dark:bg-green-950 dark:border-green-800'
-      }`}>
-        <h3 className="mb-2 text-lg font-bold">
-          {identified.length > 0 ? '동정된 항체' : '동정된 항체 없음'}
-        </h3>
-        {identified.length > 0 ? (
-          <div className="flex flex-wrap gap-2">
-            {identified.map(r => (
-              <span
-                key={r.antigen}
-                className="rounded-full bg-red-600 px-3 py-1 text-sm font-semibold text-white"
-              >
-                Anti-{ANTIGEN_DISPLAY_NAMES[r.antigen]}
-              </span>
-            ))}
-          </div>
-        ) : (
-          <p className="text-sm text-green-700 dark:text-green-300">
-            현재 반응 패턴으로는 특정 항체가 동정되지 않았습니다.
-          </p>
-        )}
+      {/* A) 상단 요약 — 2열 그리드 */}
+      <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+        {/* LISS 의심 항체 카드 */}
+        <div className={`rounded-lg border-2 p-4 ${lissColors.suspectBorder} ${lissColors.suspectBg}`}>
+          <h3 className={`mb-3 text-base font-bold ${lissColors.headerText}`}>
+            LISS 의심 항체
+          </h3>
+          {lissSuspects.length > 0 ? (
+            <div className="flex flex-wrap gap-2">
+              {lissSuspects.map(r => (
+                <span
+                  key={r.antigen}
+                  className={`rounded-full ${lissColors.badge} px-3 py-1 text-sm font-semibold text-white`}
+                >
+                  Anti-{displayNames[r.antigen] ?? r.antigen}
+                </span>
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-md bg-green-50 p-3 dark:bg-green-950">
+              <p className="text-sm font-medium text-green-700 dark:text-green-300">
+                의심 항체 없음
+              </p>
+              <p className="mt-1 text-xs text-green-600 dark:text-green-400">
+                모든 항원이 소거되었습니다.
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Enzyme 의심 항체 카드 */}
+        <div className={`rounded-lg border-2 p-4 ${enzymeColors.suspectBorder} ${enzymeColors.suspectBg}`}>
+          <h3 className={`mb-3 text-base font-bold ${enzymeColors.headerText}`}>
+            Enzyme 의심 항체
+          </h3>
+          {enzymeSuspects.length > 0 ? (
+            <div className="flex flex-wrap gap-2">
+              {enzymeSuspects.map(r => (
+                <span
+                  key={r.antigen}
+                  className={`rounded-full ${enzymeColors.badge} px-3 py-1 text-sm font-semibold text-white`}
+                >
+                  Anti-{displayNames[r.antigen] ?? r.antigen}
+                </span>
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-md bg-green-50 p-3 dark:bg-green-950">
+              <p className="text-sm font-medium text-green-700 dark:text-green-300">
+                의심 항체 없음
+              </p>
+              <p className="mt-1 text-xs text-green-600 dark:text-green-400">
+                모든 항원이 소거되었습니다.
+              </p>
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* 항원별 상세 분석 테이블 */}
-      <h3 className="mb-2 text-base font-semibold">항원별 분석</h3>
-      <table className="w-full border-collapse text-sm">
-        <thead>
-          <tr className="border-b border-zinc-200 dark:border-zinc-800">
-            <th className="px-3 py-2 text-left font-medium text-zinc-500">그룹</th>
-            <th className="px-3 py-2 text-left font-medium text-zinc-500">항원</th>
-            <th className="px-3 py-2 text-center font-medium text-zinc-500">결과</th>
-            <th className="px-3 py-2 text-center font-medium text-zinc-500">항원(+) 셀 반응</th>
-            <th className="px-3 py-2 text-center font-medium text-zinc-500">항원(0) 셀 반응</th>
-          </tr>
-        </thead>
-        <tbody>
-          {ANTIGEN_GROUPS.map(group =>
-            group.antigens.map((antigen, idx) => {
-              const result = results.find(r => r.antigen === antigen);
-              if (!result) return null;
-              return (
-                <tr
-                  key={antigen}
-                  className={`border-t border-zinc-100 dark:border-zinc-900 ${
-                    result.isIdentified ? 'bg-red-50 dark:bg-red-950' : ''
-                  }`}
-                >
-                  {idx === 0 && (
-                    <td
-                      rowSpan={group.antigens.length}
-                      className="border-r border-zinc-200 px-3 py-2 font-medium dark:border-zinc-800"
-                    >
-                      {group.name}
-                    </td>
-                  )}
-                  <td className="px-3 py-2">{ANTIGEN_DISPLAY_NAMES[antigen]}</td>
-                  <td className="px-3 py-2 text-center">
-                    {result.isIdentified ? (
-                      <span className="rounded bg-red-600 px-2 py-0.5 text-xs font-bold text-white">동정</span>
-                    ) : (
-                      <span className="text-xs text-zinc-400">-</span>
-                    )}
-                  </td>
-                  <td className="px-3 py-2 text-center text-xs">
-                    <span className={result.positiveReactionsWithAntigen === result.totalCellsWithAntigen && result.totalCellsWithAntigen > 0
-                      ? 'font-bold text-red-600'
-                      : ''
-                    }>
-                      {result.positiveReactionsWithAntigen}/{result.totalCellsWithAntigen}
-                    </span>
-                    <span className="ml-1 text-zinc-400">양성</span>
-                  </td>
-                  <td className="px-3 py-2 text-center text-xs">
-                    <span className={result.negativeReactionsWithoutAntigen === result.totalCellsWithoutAntigen && result.totalCellsWithoutAntigen > 0
-                      ? 'font-bold text-green-600'
-                      : ''
-                    }>
-                      {result.negativeReactionsWithoutAntigen}/{result.totalCellsWithoutAntigen}
-                    </span>
-                    <span className="ml-1 text-zinc-400">음성</span>
-                  </td>
-                </tr>
+      {/* B) 하단 상세 테이블 */}
+      <h3 className="mb-2 text-base font-semibold">항원별 소거 분석</h3>
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-sm">
+          <thead>
+            <tr className="border-b-2 border-slate-300 dark:border-slate-700">
+              <th className="px-3 py-2 text-left font-medium text-slate-500">그룹</th>
+              <th className="px-3 py-2 text-left font-medium text-slate-500">항원</th>
+              <th className={`px-3 py-2 text-center font-medium ${lissColors.headerText} ${lissColors.headerBg}`}>
+                LISS 결과
+              </th>
+              <th className={`px-3 py-2 text-center font-medium ${lissColors.headerText} ${lissColors.headerBg}`}>
+                LISS 소거 근거
+              </th>
+              <th className={`px-3 py-2 text-center font-medium ${enzymeColors.headerText} ${enzymeColors.headerBg}`}>
+                Enzyme 결과
+              </th>
+              <th className={`px-3 py-2 text-center font-medium ${enzymeColors.headerText} ${enzymeColors.headerBg}`}>
+                Enzyme 소거 근거
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {antigenGroups.map(group => {
+              // 그룹 내 항원 중 결과가 있는 것만 필터
+              const groupAntigens = group.antigens.filter(
+                ag => lissMap.has(ag) || enzymeMap.has(ag)
               );
-            })
-          )}
-        </tbody>
-      </table>
+              if (groupAntigens.length === 0) return null;
+
+              return groupAntigens.map((antigen, idx) => {
+                const lissResult = lissMap.get(antigen);
+                const enzymeResult = enzymeMap.get(antigen);
+
+                // 행 배경색 결정
+                const lissIsSuspect = lissResult && !lissResult.isRuledOut;
+                const enzymeIsSuspect = enzymeResult && !enzymeResult.isRuledOut;
+                const bothRuledOut = lissResult?.isRuledOut && enzymeResult?.isRuledOut;
+
+                let rowBg = '';
+                if (bothRuledOut) {
+                  rowBg = 'bg-slate-50 dark:bg-slate-900/50';
+                } else if (lissIsSuspect || enzymeIsSuspect) {
+                  rowBg = '';
+                }
+
+                return (
+                  <tr
+                    key={antigen}
+                    className={`border-t border-slate-100 dark:border-slate-900 ${rowBg}`}
+                  >
+                    {/* 그룹 셀 — rowSpan */}
+                    {idx === 0 && (
+                      <td
+                        rowSpan={groupAntigens.length}
+                        className="border-r border-slate-200 px-3 py-2 font-medium dark:border-slate-800"
+                      >
+                        {group.name}
+                      </td>
+                    )}
+
+                    {/* 항원명 */}
+                    <td className="px-3 py-2 font-medium">
+                      {displayNames[antigen] ?? antigen}
+                    </td>
+
+                    {/* LISS 결과 */}
+                    <td className={`px-3 py-2 text-center ${lissIsSuspect ? lissColors.bg : ''}`}>
+                      {lissResult ? (
+                        lissResult.isRuledOut ? (
+                          <span className="rounded bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-500 dark:bg-slate-700 dark:text-slate-400">
+                            소거
+                          </span>
+                        ) : (
+                          <span className={`rounded ${lissColors.badge} px-2 py-0.5 text-xs font-bold text-white`}>
+                            의심
+                          </span>
+                        )
+                      ) : (
+                        <span className="text-xs text-slate-400">-</span>
+                      )}
+                    </td>
+
+                    {/* LISS 소거 근거 */}
+                    <td className={`px-3 py-2 text-center text-xs ${lissIsSuspect ? lissColors.bg : ''}`}>
+                      {lissResult?.isRuledOut && lissResult.ruledOutByCells.length > 0 ? (
+                        <span className="text-slate-600 dark:text-slate-400">
+                          셀 {lissResult.ruledOutByCells.join(', ')}
+                        </span>
+                      ) : (
+                        <span className="text-slate-400">-</span>
+                      )}
+                    </td>
+
+                    {/* Enzyme 결과 */}
+                    <td className={`px-3 py-2 text-center ${enzymeIsSuspect ? enzymeColors.bg : ''}`}>
+                      {enzymeResult ? (
+                        enzymeResult.isRuledOut ? (
+                          <span className="rounded bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-500 dark:bg-slate-700 dark:text-slate-400">
+                            소거
+                          </span>
+                        ) : (
+                          <span className={`rounded ${enzymeColors.badge} px-2 py-0.5 text-xs font-bold text-white`}>
+                            의심
+                          </span>
+                        )
+                      ) : (
+                        <span className="text-xs text-slate-400">-</span>
+                      )}
+                    </td>
+
+                    {/* Enzyme 소거 근거 */}
+                    <td className={`px-3 py-2 text-center text-xs ${enzymeIsSuspect ? enzymeColors.bg : ''}`}>
+                      {enzymeResult?.isRuledOut && enzymeResult.ruledOutByCells.length > 0 ? (
+                        <span className="text-slate-600 dark:text-slate-400">
+                          셀 {enzymeResult.ruledOutByCells.join(', ')}
+                        </span>
+                      ) : (
+                        <span className="text-slate-400">-</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              });
+            })}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

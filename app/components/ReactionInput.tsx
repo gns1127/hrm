@@ -38,7 +38,7 @@ export default function ReactionInput({ value, onChange, readOnly = false }: Rea
       className={`inline-flex h-7 w-10 items-center justify-center rounded text-xs font-bold transition-colors ${
         isPositive
           ? 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300'
-          : 'bg-zinc-100 text-zinc-400 dark:bg-zinc-800 dark:text-zinc-600'
+          : 'bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-600'
       } ${readOnly ? 'cursor-default' : 'cursor-pointer hover:opacity-80'}`}
     >
       {current}

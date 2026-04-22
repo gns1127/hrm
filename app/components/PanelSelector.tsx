@@ -15,7 +15,7 @@ export default function PanelSelector({ panels, selectedId, onChange }: PanelSel
       <select
         value={selectedId}
         onChange={e => onChange(e.target.value)}
-        className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+        className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
       >
         <option value="">패널을 선택하세요</option>
         {panels.map(p => (

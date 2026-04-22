@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { PanelCell, ReagentPanel } from '@/app/types';
 import { getPanel, savePanel } from '@/app/lib/storage';
-import PanelEditor from '@/app/components/PanelEditor';
+import PanelEditor, { stripHiddenAntigens } from '@/app/components/PanelEditor';
 
 export default function PanelDetailPage() {
   const params = useParams();
@@ -17,6 +17,8 @@ export default function PanelDetailPage() {
   const [setId, setSetId] = useState('');
   const [expiryDate, setExpiryDate] = useState('');
   const [cells, setCells] = useState<PanelCell[]>([]);
+  // 숨긴 항원 목록 추적
+  const hiddenAntigensRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     const p = getPanel(panelId);
@@ -33,22 +35,26 @@ export default function PanelDetailPage() {
 
   const handleSave = () => {
     if (!panel) return;
+    // 저장 시 숨긴 항원을 cells에서 제거
+    const cleanedCells = stripHiddenAntigens(cells, hiddenAntigensRef.current);
     const updated: ReagentPanel = {
       ...panel,
       name: name.trim(),
       setId: setId.trim(),
       expiryDate,
-      cells,
+      cells: cleanedCells,
     };
     savePanel(updated);
     setPanel(updated);
+    setCells(cleanedCells);
     setEditing(false);
+    hiddenAntigensRef.current = new Set();
   };
 
   if (!panel) return null;
 
   return (
-    <div>
+    <div className="rounded-xl border border-card-border bg-card-bg p-6 shadow-sm">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-bold">{editing ? '패널 편집' : '패널 상세'}</h1>
         {!editing && (
@@ -70,7 +76,7 @@ export default function PanelDetailPage() {
               type="text"
               value={name}
               onChange={e => setName(e.target.value)}
-              className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
             />
           ) : (
             <p className="text-sm">{panel.name}</p>
@@ -83,7 +89,7 @@ export default function PanelDetailPage() {
               type="text"
               value={setId}
               onChange={e => setSetId(e.target.value)}
-              className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
             />
           ) : (
             <p className="text-sm">{panel.setId}</p>
@@ -96,7 +102,7 @@ export default function PanelDetailPage() {
               type="date"
               value={expiryDate}
               onChange={e => setExpiryDate(e.target.value)}
-              className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
             />
           ) : (
             <p className="text-sm">{panel.expiryDate}</p>
@@ -107,7 +113,12 @@ export default function PanelDetailPage() {
       {/* 항원 프로파일 그리드 */}
       <div className="mb-6">
         <h2 className="mb-3 text-lg font-semibold">항원 프로파일</h2>
-        <PanelEditor cells={cells} onChange={setCells} readOnly={!editing} />
+        <PanelEditor
+          cells={cells}
+          onChange={setCells}
+          readOnly={!editing}
+          onHiddenAntigensChange={hidden => { hiddenAntigensRef.current = hidden; }}
+        />
       </div>
 
       {/* 편집 모드 버튼 */}
@@ -126,8 +137,9 @@ export default function PanelDetailPage() {
               setSetId(panel.setId);
               setExpiryDate(panel.expiryDate);
               setCells(panel.cells);
+              hiddenAntigensRef.current = new Set();
             }}
-            className="rounded-md border border-zinc-300 px-6 py-2 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-900"
+            className="rounded-md border border-slate-300 px-6 py-2 text-sm font-medium hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-900"
           >
             취소
           </button>

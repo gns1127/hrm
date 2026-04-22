@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CellReaction, PatientInfo, ReagentPanel, TestPhase } from '@/app/types';
+import { AntibodyIdentificationResult, CellReaction, PatientInfo, ReagentPanel } from '@/app/types';
 import { getPanels, getPanel, saveTest } from '@/app/lib/storage';
 import { generateId, today } from '@/app/lib/utils';
-import { identifyAntibodies } from '@/app/lib/antibody-algorithm';
-import { TEST_PHASES } from '@/app/lib/constants';
+import { identifyAntibodiesRuleOut } from '@/app/lib/antibody-algorithm';
+import { getDynamicAllAntigens } from '@/app/lib/codeStorage';
 import PatientForm from '@/app/components/PatientForm';
 import PanelSelector from '@/app/components/PanelSelector';
 import TestGrid from '@/app/components/TestGrid';
@@ -26,7 +26,6 @@ export default function NewReagentTestPage() {
   const [selectedPanelId, setSelectedPanelId] = useState('');
   const [patient, setPatient] = useState<PatientInfo>({ name: '', dateOfBirth: '' });
   const [reactions, setReactions] = useState<CellReaction[]>(createEmptyReactions());
-  const [analysisPhase, setAnalysisPhase] = useState<TestPhase>('AHG');
   const [showResult, setShowResult] = useState(false);
   const [notes, setNotes] = useState('');
 
@@ -36,9 +35,11 @@ export default function NewReagentTestPage() {
 
   const selectedPanel = selectedPanelId ? getPanel(selectedPanelId) : undefined;
 
-  const results = selectedPanel
-    ? identifyAntibodies(selectedPanel, reactions, analysisPhase)
-    : [];
+  // 소거법 분석 (LISS + Enzyme 동시)
+  const allAntigens = getDynamicAllAntigens();
+  const results: AntibodyIdentificationResult | null = selectedPanel
+    ? identifyAntibodiesRuleOut(selectedPanel, reactions, allAntigens)
+    : null;
 
   const handleAnalyze = () => {
     if (!patient.name.trim()) {
@@ -57,15 +58,14 @@ export default function NewReagentTestPage() {
   };
 
   const handleSave = () => {
-    if (!selectedPanel) return;
-    const identified = results.filter(r => r.isIdentified).map(r => r.antigen);
+    if (!selectedPanel || !results) return;
     saveTest({
       id: generateId(),
       testType: 'reagent',
       patient,
       panelId: selectedPanelId,
       cellReactions: reactions,
-      identifiedAntibodies: identified,
+      ruleOutResults: results,
       testDate: today(),
       notes,
     });
@@ -73,7 +73,7 @@ export default function NewReagentTestPage() {
   };
 
   return (
-    <div>
+    <div className="rounded-xl border border-card-border bg-card-bg p-6 shadow-sm">
       <h1 className="mb-6 text-2xl font-bold">새 시약검사</h1>
 
       {/* 환자 정보 */}
@@ -91,8 +91,8 @@ export default function NewReagentTestPage() {
       {selectedPanel && (
         <div className="mb-6">
           <h2 className="mb-3 text-lg font-semibold">반응 입력</h2>
-          <p className="mb-3 text-sm text-zinc-500">
-            반응 셀을 클릭하여 강도를 입력하세요 (0 → 1+ → 2+ → 3+ → 4+ → mf). 우클릭으로 초기화.
+          <p className="mb-3 text-sm text-slate-500">
+            LISS(1차)와 Enzyme(2차) 반응을 동시에 입력하세요. 셀 클릭으로 강도 입력 (0 → 1+ → 2+ → 3+ → 4+ → mf). 우클릭으로 초기화.
           </p>
           <TestGrid
             panel={selectedPanel}
@@ -102,37 +102,22 @@ export default function NewReagentTestPage() {
         </div>
       )}
 
-      {/* 분석 단계 선택 + 분석 버튼 */}
+      {/* 분석 버튼 */}
       {selectedPanel && (
-        <div className="mb-6 flex items-end gap-4">
-          <div>
-            <label className="mb-1 block text-sm font-medium">분석 기준 단계</label>
-            <select
-              value={analysisPhase}
-              onChange={e => {
-                setAnalysisPhase(e.target.value as TestPhase);
-                setShowResult(false);
-              }}
-              className="rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
-            >
-              {TEST_PHASES.map(p => (
-                <option key={p.key} value={p.key}>{p.label}</option>
-              ))}
-            </select>
-          </div>
+        <div className="mb-6">
           <button
             onClick={handleAnalyze}
             className="rounded-md bg-blue-600 px-6 py-2 text-sm font-medium text-white hover:bg-blue-700"
           >
-            결과 확인
+            소거법 분석 결과 확인
           </button>
         </div>
       )}
 
       {/* 결과 표시 */}
-      {showResult && results.length > 0 && (
+      {showResult && results && (
         <div className="mb-6">
-          <h2 className="mb-3 text-lg font-semibold">검사 결과</h2>
+          <h2 className="mb-3 text-lg font-semibold">검사 결과 (소거법)</h2>
           <ResultDisplay results={results} />
 
           {/* 메모 */}
@@ -141,7 +126,7 @@ export default function NewReagentTestPage() {
             <textarea
               value={notes}
               onChange={e => setNotes(e.target.value)}
-              className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
               rows={2}
               placeholder="추가 메모 (선택사항)"
             />

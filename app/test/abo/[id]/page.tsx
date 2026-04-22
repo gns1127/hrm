@@ -48,10 +48,10 @@ export default function AboTestDetailPage() {
     .filter((r): r is AboSubgroup => !!r);
 
   return (
-    <div>
+    <div className="rounded-xl border border-card-border bg-card-bg p-6 shadow-sm">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-bold">ABO 아형검사 상세</h1>
-        <span className="text-sm text-zinc-500">{formatDate(test.testDate)}</span>
+        <span className="text-sm text-slate-500">{formatDate(test.testDate)}</span>
       </div>
 
       {/* 환자 정보 */}
@@ -69,17 +69,17 @@ export default function AboTestDetailPage() {
             return (
               <div
                 key={group}
-                className="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800"
+                className="rounded-lg border border-slate-200 p-4 dark:border-slate-800"
               >
-                <div className="mb-3 text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+                <div className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-300">
                   {group}
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
                   {fields.map(f => (
                     <div key={f.key}>
-                      <div className="mb-1 text-xs font-medium text-zinc-500">{f.label}</div>
-                      <div className="rounded-md border border-zinc-200 px-2 py-1.5 text-sm dark:border-zinc-800">
-                        {test.reactions[f.key] || <span className="text-zinc-400">-</span>}
+                      <div className="mb-1 text-xs font-medium text-slate-500">{f.label}</div>
+                      <div className="rounded-md border border-slate-200 px-2 py-1.5 text-sm dark:border-slate-800">
+                        {test.reactions[f.key] || <span className="text-slate-400">-</span>}
                       </div>
                     </div>
                   ))}
@@ -91,7 +91,7 @@ export default function AboTestDetailPage() {
       </div>
 
       {/* 검사 결과 (검사하기 화면과 동일 레이아웃) */}
-      <div className="mb-6 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800">
+      <div className="mb-6 rounded-lg border border-slate-200 p-5 dark:border-slate-800">
         <h2 className="mb-3 text-lg font-semibold">검사 결과</h2>
 
         {selected ? (
@@ -134,14 +134,14 @@ export default function AboTestDetailPage() {
           </div>
         ) : (
           <div>
-            <p className="mb-3 text-sm text-zinc-600 dark:text-zinc-400">
+            <p className="mb-3 text-sm text-slate-600 dark:text-slate-400">
               {candidateRefs.length}개의 후보가 일치했으나 확정되지 않았습니다 (미확정).
             </p>
             <div className="flex flex-wrap gap-2">
               {candidateRefs.map(c => (
                 <span
                   key={c.id}
-                  className="rounded-md border border-zinc-300 px-4 py-2 text-sm font-semibold dark:border-zinc-700"
+                  className="rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold dark:border-slate-700"
                 >
                   {c.name}
                 </span>
@@ -161,7 +161,7 @@ export default function AboTestDetailPage() {
 
       <button
         onClick={() => router.push('/test')}
-        className="rounded-md border border-zinc-300 px-6 py-2 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-900"
+        className="rounded-md border border-slate-300 px-6 py-2 text-sm font-medium hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-900"
       >
         목록으로
       </button>

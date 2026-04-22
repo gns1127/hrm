@@ -25,7 +25,7 @@ export default function PanelListPage() {
   const goDetail = (id: string) => router.push(`/panel/${id}`);
 
   return (
-    <div>
+    <div className="rounded-xl border border-card-border bg-card-bg p-6 shadow-sm">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-bold">패널 관리</h1>
         <Link
@@ -37,16 +37,16 @@ export default function PanelListPage() {
       </div>
 
       {panels.length === 0 ? (
-        <p className="text-zinc-500">등록된 패널이 없습니다. 새 패널을 등록해주세요.</p>
+        <p className="text-slate-500">등록된 패널이 없습니다. 새 패널을 등록해주세요.</p>
       ) : (
-        <div className="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800">
+        <div className="overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800">
           <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="border-b border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
-                <th className="px-4 py-3 text-left font-medium text-zinc-500">패널명</th>
-                <th className="px-4 py-3 text-left font-medium text-zinc-500">Set ID</th>
-                <th className="px-4 py-3 text-left font-medium text-zinc-500">유효기간</th>
-                <th className="px-4 py-3 text-left font-medium text-zinc-500">등록일</th>
+              <tr className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900">
+                <th className="px-4 py-3 text-left font-medium text-slate-500">패널명</th>
+                <th className="px-4 py-3 text-left font-medium text-slate-500">Set ID</th>
+                <th className="px-4 py-3 text-left font-medium text-slate-500">유효기간</th>
+                <th className="px-4 py-3 text-left font-medium text-slate-500">등록일</th>
                 <th className="w-12 px-4 py-3" />
               </tr>
             </thead>
@@ -55,20 +55,20 @@ export default function PanelListPage() {
                 <tr
                   key={panel.id}
                   onClick={() => goDetail(panel.id)}
-                  className="group cursor-pointer border-b border-zinc-100 transition hover:bg-blue-50/50 dark:border-zinc-900 dark:hover:bg-blue-950/30"
+                  className="group cursor-pointer border-b border-slate-100 transition hover:bg-blue-50/50 dark:border-slate-900 dark:hover:bg-blue-950/30"
                 >
                   <td className="px-4 py-3 font-medium text-blue-700 group-hover:underline dark:text-blue-300">
                     {panel.name}
                   </td>
-                  <td className="px-4 py-3 text-zinc-600 dark:text-zinc-400">{panel.setId}</td>
-                  <td className="px-4 py-3 text-zinc-600 dark:text-zinc-400">{formatDate(panel.expiryDate)}</td>
-                  <td className="px-4 py-3 text-zinc-600 dark:text-zinc-400">{formatDate(panel.createdAt)}</td>
+                  <td className="px-4 py-3 text-slate-600 dark:text-slate-400">{panel.setId}</td>
+                  <td className="px-4 py-3 text-slate-600 dark:text-slate-400">{formatDate(panel.expiryDate)}</td>
+                  <td className="px-4 py-3 text-slate-600 dark:text-slate-400">{formatDate(panel.createdAt)}</td>
                   <td className="px-2 py-2 text-right">
                     <button
                       onClick={e => handleDelete(e, panel)}
                       aria-label="패널 삭제"
                       title="삭제"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-md text-zinc-400 opacity-0 transition hover:bg-red-50 hover:text-red-600 group-hover:opacity-100 dark:hover:bg-red-950 dark:hover:text-red-400"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-400 opacity-0 transition hover:bg-red-50 hover:text-red-600 group-hover:opacity-100 dark:hover:bg-red-950 dark:hover:text-red-400"
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"

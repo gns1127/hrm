@@ -20,7 +20,7 @@ export default function PatientForm({ patient, onChange, readOnly = false }: Pat
             type="text"
             value={patient.name}
             onChange={e => onChange({ ...patient, name: e.target.value })}
-            className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
             placeholder="환자 성명"
           />
         )}
@@ -34,7 +34,7 @@ export default function PatientForm({ patient, onChange, readOnly = false }: Pat
             type="date"
             value={patient.dateOfBirth}
             onChange={e => onChange({ ...patient, dateOfBirth: e.target.value })}
-            className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
           />
         )}
       </div>

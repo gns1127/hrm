@@ -128,11 +128,11 @@ export default function CodeManagementPage() {
   }
 
   return (
-    <div>
+    <div className="rounded-xl border border-card-border bg-card-bg p-6 shadow-sm">
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">코드 관리</h1>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="mt-1 text-sm text-slate-500">
             시스템 전반에서 사용되는 공통 코드값을 관리합니다.
           </p>
         </div>
@@ -151,7 +151,7 @@ export default function CodeManagementPage() {
                     reloadItems();
                     setEditMode(false);
                   }}
-                  className="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-900"
+                  className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-900"
                 >
                   취소
                 </button>
@@ -168,7 +168,7 @@ export default function CodeManagementPage() {
           {selectedGroup && !selectedGroup.external && (
             <button
               onClick={handleAdd}
-              className="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-900"
+              className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-900"
             >
               + 코드 추가
             </button>
@@ -184,8 +184,8 @@ export default function CodeManagementPage() {
 
       <div className="grid grid-cols-[240px_1fr] gap-4">
         {/* 좌측: 그룹 목록 */}
-        <aside className="rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
-          <div className="border-b border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+        <aside className="rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+          <div className="border-b border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
             코드 그룹
           </div>
           <ul>
@@ -195,17 +195,17 @@ export default function CodeManagementPage() {
                 <li key={g.id}>
                   <button
                     onClick={() => setSelectedGroupId(g.id)}
-                    className={`block w-full border-b border-zinc-100 px-3 py-2.5 text-left text-sm transition-colors dark:border-zinc-900 ${
+                    className={`block w-full border-b border-slate-100 px-3 py-2.5 text-left text-sm transition-colors dark:border-slate-900 ${
                       isActive
                         ? 'bg-blue-50 font-semibold text-blue-700 dark:bg-blue-950 dark:text-blue-300'
-                        : 'hover:bg-zinc-50 dark:hover:bg-zinc-900'
+                        : 'hover:bg-slate-50 dark:hover:bg-slate-900'
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span>{g.name}</span>
-                      {g.external && <span className="text-xs text-zinc-400">↗</span>}
+                      {g.external && <span className="text-xs text-slate-400">↗</span>}
                     </div>
-                    <div className="mt-0.5 text-xs text-zinc-500">{g.id}</div>
+                    <div className="mt-0.5 text-xs text-slate-500">{g.id}</div>
                   </button>
                 </li>
               );
@@ -219,14 +219,14 @@ export default function CodeManagementPage() {
             <div className="mb-3">
               <h2 className="text-lg font-semibold">{selectedGroup.name}</h2>
               {selectedGroup.description && (
-                <p className="text-xs text-zinc-500">{selectedGroup.description}</p>
+                <p className="text-xs text-slate-500">{selectedGroup.description}</p>
               )}
             </div>
           )}
 
           {selectedGroup?.external ? (
-            <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-6 text-center dark:border-zinc-800 dark:bg-zinc-900">
-              <p className="mb-3 text-sm text-zinc-600 dark:text-zinc-400">
+            <div className="rounded-lg border border-slate-200 bg-slate-50 p-6 text-center dark:border-slate-800 dark:bg-slate-900">
+              <p className="mb-3 text-sm text-slate-600 dark:text-slate-400">
                 이 코드 그룹은 다속성 참조표이므로 별도 화면에서 관리됩니다.
               </p>
               {selectedGroup.externalHref && (
@@ -239,16 +239,16 @@ export default function CodeManagementPage() {
               )}
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+            <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
               <table className="w-full border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
-                    <th className="border-r border-zinc-200 px-3 py-2 text-left font-semibold dark:border-zinc-800">코드</th>
-                    <th className="border-r border-zinc-200 px-3 py-2 text-left font-semibold dark:border-zinc-800">표시명</th>
-                    <th className="border-r border-zinc-200 px-3 py-2 text-left font-semibold dark:border-zinc-800">상위 코드</th>
-                    <th className="border-r border-zinc-200 px-3 py-2 text-center font-semibold dark:border-zinc-800">순서</th>
-                    <th className="border-r border-zinc-200 px-3 py-2 text-center font-semibold dark:border-zinc-800">사용</th>
-                    <th className="border-r border-zinc-200 px-3 py-2 text-left font-semibold dark:border-zinc-800">비고</th>
+                  <tr className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900">
+                    <th className="border-r border-slate-200 px-3 py-2 text-left font-semibold dark:border-slate-800">코드</th>
+                    <th className="border-r border-slate-200 px-3 py-2 text-left font-semibold dark:border-slate-800">표시명</th>
+                    <th className="border-r border-slate-200 px-3 py-2 text-left font-semibold dark:border-slate-800">상위 코드</th>
+                    <th className="border-r border-slate-200 px-3 py-2 text-center font-semibold dark:border-slate-800">순서</th>
+                    <th className="border-r border-slate-200 px-3 py-2 text-center font-semibold dark:border-slate-800">사용</th>
+                    <th className="border-r border-slate-200 px-3 py-2 text-left font-semibold dark:border-slate-800">비고</th>
                     {editMode && <th className="px-3 py-2" />}
                   </tr>
                 </thead>
@@ -256,48 +256,48 @@ export default function CodeManagementPage() {
                   {items.map(row => {
                     const edited = editing[row.id] ?? row;
                     return (
-                      <tr key={row.id} className="border-b border-zinc-100 dark:border-zinc-900">
-                        <td className="border-r border-zinc-200 px-3 py-2 font-mono dark:border-zinc-800">
+                      <tr key={row.id} className="border-b border-slate-100 dark:border-slate-900">
+                        <td className="border-r border-slate-200 px-3 py-2 font-mono dark:border-slate-800">
                           {editMode && newRowIds.has(row.id) ? (
                             <input
                               value={edited.code}
                               onChange={e => updateField(row.id, 'code', e.target.value)}
                               placeholder="코드 입력"
-                              className="w-28 rounded border border-zinc-300 px-2 py-1 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                              className="w-28 rounded border border-slate-300 px-2 py-1 text-sm dark:border-slate-700 dark:bg-slate-900"
                             />
                           ) : (
                             <span title="코드값은 기본키이므로 수정할 수 없습니다">{row.code}</span>
                           )}
                         </td>
-                        <td className="border-r border-zinc-200 px-3 py-2 dark:border-zinc-800">
+                        <td className="border-r border-slate-200 px-3 py-2 dark:border-slate-800">
                           {editMode ? (
                             <input
                               value={edited.label}
                               onChange={e => updateField(row.id, 'label', e.target.value)}
-                              className="w-36 rounded border border-zinc-300 px-2 py-1 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                              className="w-36 rounded border border-slate-300 px-2 py-1 text-sm dark:border-slate-700 dark:bg-slate-900"
                             />
                           ) : row.label}
                         </td>
-                        <td className="border-r border-zinc-200 px-3 py-2 text-zinc-500 dark:border-zinc-800">
+                        <td className="border-r border-slate-200 px-3 py-2 text-slate-500 dark:border-slate-800">
                           {editMode ? (
                             <input
                               value={edited.parentCode ?? ''}
                               onChange={e => updateField(row.id, 'parentCode', e.target.value || undefined)}
-                              className="w-28 rounded border border-zinc-300 px-2 py-1 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                              className="w-28 rounded border border-slate-300 px-2 py-1 text-sm dark:border-slate-700 dark:bg-slate-900"
                             />
                           ) : (row.parentCode ?? '-')}
                         </td>
-                        <td className="border-r border-zinc-200 px-3 py-2 text-center dark:border-zinc-800">
+                        <td className="border-r border-slate-200 px-3 py-2 text-center dark:border-slate-800">
                           {editMode ? (
                             <input
                               type="number"
                               value={edited.sortOrder}
                               onChange={e => updateField(row.id, 'sortOrder', Number(e.target.value))}
-                              className="w-16 rounded border border-zinc-300 px-2 py-1 text-center text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                              className="w-16 rounded border border-slate-300 px-2 py-1 text-center text-sm dark:border-slate-700 dark:bg-slate-900"
                             />
                           ) : row.sortOrder}
                         </td>
-                        <td className="border-r border-zinc-200 px-3 py-2 text-center dark:border-zinc-800">
+                        <td className="border-r border-slate-200 px-3 py-2 text-center dark:border-slate-800">
                           {editMode ? (
                             <input
                               type="checkbox"
@@ -306,12 +306,12 @@ export default function CodeManagementPage() {
                             />
                           ) : (row.active ? '✓' : '–')}
                         </td>
-                        <td className="border-r border-zinc-200 px-3 py-2 text-zinc-500 dark:border-zinc-800">
+                        <td className="border-r border-slate-200 px-3 py-2 text-slate-500 dark:border-slate-800">
                           {editMode ? (
                             <input
                               value={edited.remark ?? ''}
                               onChange={e => updateField(row.id, 'remark', e.target.value || undefined)}
-                              className="w-full rounded border border-zinc-300 px-2 py-1 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                              className="w-full rounded border border-slate-300 px-2 py-1 text-sm dark:border-slate-700 dark:bg-slate-900"
                             />
                           ) : (row.remark ?? '')}
                         </td>
@@ -330,7 +330,7 @@ export default function CodeManagementPage() {
                   })}
                   {items.length === 0 && (
                     <tr>
-                      <td colSpan={editMode ? 7 : 6} className="px-4 py-8 text-center text-zinc-500">
+                      <td colSpan={editMode ? 7 : 6} className="px-4 py-8 text-center text-slate-500">
                         등록된 코드가 없습니다. "+ 코드 추가"로 시작하세요.
                       </td>
                     </tr>
@@ -340,8 +340,8 @@ export default function CodeManagementPage() {
             </div>
           )}
 
-          <p className="mt-4 text-xs text-zinc-500">
-            ※ 현재 코드관리는 기존 검사/패널 로직(<code>constants.ts</code>)과 병행 운영됩니다. 여기서의 편집은 별도 저장소(<code>localStorage</code>)에 저장되며 기존 로직에는 영향을 주지 않습니다.
+          <p className="mt-4 text-xs text-slate-500">
+            ※ 코드 관리에서 항원(ANTIGEN) 및 혈액형 시스템(ANTIGEN_SYSTEM)을 편집하면 패널 관리와 검사 화면에 자동 반영됩니다.
           </p>
         </section>
       </div>

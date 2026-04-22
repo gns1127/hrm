@@ -1,14 +1,5 @@
-// 항원 이름 (Bio-Rad ID-DiaPanel-P 기준)
-export type AntigenName =
-  | 'D' | 'C' | 'E' | 'c' | 'e'       // Rh 시스템
-  | 'K' | 'k'                           // Kell 시스템
-  | 'Fya' | 'Fyb'                       // Duffy 시스템
-  | 'Jka' | 'Jkb'                       // Kidd 시스템
-  | 'M' | 'N' | 'S' | 's'              // MNS 시스템
-  | 'Lua' | 'Lub'                       // Lutheran 시스템
-  | 'P1'                                // P 시스템
-  | 'Lea' | 'Leb'                       // Lewis 시스템
-  | 'Xga';                              // Xg 시스템
+// 항원 이름 — 코드 관리에서 동적으로 추가/삭제 가능하도록 string 타입 사용
+export type AntigenName = string;
 
 // 항원 존재 여부
 export type AntigenValue = '+' | '0';
@@ -19,8 +10,11 @@ export type AntigenProfile = Record<AntigenName, AntigenValue>;
 // 반응 강도
 export type ReactionStrength = '0' | '1+' | '2+' | '3+' | '4+' | 'mf';
 
-// 검사 단계
-export type TestPhase = 'RT' | '37' | 'AHG' | 'enzyme';
+// 검사 단계 — LISS(1차) + Enzyme(2차)
+export type TestPhase = 'LISS' | 'Enzyme';
+
+// 레거시 검사 단계 (기존 데이터 호환용)
+export type LegacyTestPhase = 'RT' | '37' | 'AHG' | 'enzyme';
 
 // 패널 셀 (시약 적혈구 1개)
 export interface PanelCell {
@@ -43,13 +37,26 @@ export interface ReagentPanel {
 // 셀별 반응 결과
 export interface CellReaction {
   cellNumber: number;
-  reactions: Partial<Record<TestPhase, ReactionStrength>>;
+  reactions: Partial<Record<string, ReactionStrength>>; // LISS/Enzyme 또는 레거시 키
 }
 
 // 환자 정보
 export interface PatientInfo {
   name: string;
   dateOfBirth: string;       // ISO date
+}
+
+// 소거법 결과 (항원별)
+export interface RuleOutResult {
+  antigen: AntigenName;
+  isRuledOut: boolean;         // true=소거됨(의심 해제), false=소거 안 됨(의심 유지)
+  ruledOutByCells: number[];   // 소거 근거가 된 셀 번호 목록
+}
+
+// LISS + Enzyme 통합 소거법 결과
+export interface AntibodyIdentificationResult {
+  liss: RuleOutResult[];
+  enzyme: RuleOutResult[];
 }
 
 // 환자 검사 (시약검사 / 항체동정)
@@ -59,7 +66,8 @@ export interface PatientTest {
   patient: PatientInfo;
   panelId: string;
   cellReactions: CellReaction[];
-  identifiedAntibodies: AntigenName[];
+  identifiedAntibodies?: AntigenName[];          // 레거시 호환용
+  ruleOutResults?: AntibodyIdentificationResult;  // 소거법 결과 (신규)
   testDate: string;
   notes: string;
 }
@@ -114,7 +122,7 @@ export interface AboSubgroup {
   order: number;             // 정렬용
 }
 
-// 항체 동정 결과 (항원별)
+// 레거시 항체 동정 결과 (기존 데이터 호환용)
 export interface AntibodyResult {
   antigen: AntigenName;
   isIdentified: boolean;

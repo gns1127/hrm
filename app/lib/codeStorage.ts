@@ -203,6 +203,23 @@ function migrateMissingGroups(): void {
     if (toAdd.length > 0) {
       localStorage.setItem(ITEMS_KEY, JSON.stringify([...existing, ...toAdd]));
     }
+
+    // 레거시 TEST_PHASE(RT, 37, AHG, enzyme) → active:false 처리
+    const afterRaw = localStorage.getItem(ITEMS_KEY);
+    if (afterRaw) {
+      const afterItems: CodeItem[] = JSON.parse(afterRaw);
+      const legacyPhases = ['RT', '37', 'AHG', 'enzyme'];
+      let changed = false;
+      afterItems.forEach(item => {
+        if (item.groupId === 'TEST_PHASE' && legacyPhases.includes(item.code) && item.active) {
+          item.active = false;
+          changed = true;
+        }
+      });
+      if (changed) {
+        localStorage.setItem(ITEMS_KEY, JSON.stringify(afterItems));
+      }
+    }
   }
 }
 
@@ -263,4 +280,42 @@ export function resetCodes(): void {
 // 신규 코드항목 생성용 UUID 생성기
 export function newCodeItemId(): string {
   return `ci_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+}
+
+// --- 동적 항원 조회 (패널/검사 연동용) ---
+
+/**
+ * codeStorage의 ANTIGEN_SYSTEM + ANTIGEN 데이터를 기반으로
+ * PanelEditor/TestGrid에서 사용하는 항원 그룹 구조를 동적으로 생성
+ */
+export function getDynamicAntigenGroups(): { name: string; antigens: string[] }[] {
+  const systems = getCodeItems('ANTIGEN_SYSTEM').filter(i => i.active);
+  const antigens = getCodeItems('ANTIGEN').filter(i => i.active);
+
+  return systems.map(sys => ({
+    name: sys.code,
+    antigens: antigens
+      .filter(ag => ag.parentCode === sys.code)
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map(ag => ag.code),
+  })).filter(g => g.antigens.length > 0);
+}
+
+/**
+ * 전체 항원 코드 목록 (순서 보장)
+ */
+export function getDynamicAllAntigens(): string[] {
+  return getDynamicAntigenGroups().flatMap(g => g.antigens);
+}
+
+/**
+ * 항원 코드 → 표시명 매핑 (label 사용)
+ */
+export function getDynamicAntigenDisplayNames(): Record<string, string> {
+  const antigens = getCodeItems('ANTIGEN').filter(i => i.active);
+  const map: Record<string, string> = {};
+  antigens.forEach(ag => {
+    map[ag.code] = ag.label;
+  });
+  return map;
 }
