@@ -10,34 +10,38 @@ interface PatientFormProps {
 
 export default function PatientForm({ patient, onChange, readOnly = false }: PatientFormProps) {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <div>
-        <label className="mb-1 block text-sm font-medium">성명 *</label>
+    <>
+      <div className="flex flex-col gap-[6px]">
+        <label className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3">
+          환자 성명
+        </label>
         {readOnly ? (
-          <p className="text-sm">{patient.name}</p>
+          <p className="text-[13.5px] font-medium text-ink">{patient.name}</p>
         ) : (
           <input
             type="text"
             value={patient.name}
             onChange={e => onChange({ ...patient, name: e.target.value })}
-            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+            className="rounded-[7px] border border-line-strong bg-card-bg px-3 py-[9px] text-[13.5px] text-ink transition-colors focus:border-accent focus:outline-none focus:ring-[3px] focus:ring-accent/12 dark:bg-slate-900"
             placeholder="환자 성명"
           />
         )}
       </div>
-      <div>
-        <label className="mb-1 block text-sm font-medium">생년월일 *</label>
+      <div className="flex flex-col gap-[6px]">
+        <label className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3">
+          생년월일
+        </label>
         {readOnly ? (
-          <p className="text-sm">{patient.dateOfBirth}</p>
+          <p className="tnum text-[13.5px] font-medium text-ink">{patient.dateOfBirth}</p>
         ) : (
           <input
             type="date"
             value={patient.dateOfBirth}
             onChange={e => onChange({ ...patient, dateOfBirth: e.target.value })}
-            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+            className="tnum rounded-[7px] border border-line-strong bg-card-bg px-3 py-[9px] text-[13.5px] text-ink transition-colors focus:border-accent focus:outline-none focus:ring-[3px] focus:ring-accent/12 dark:bg-slate-900"
           />
         )}
       </div>
-    </div>
+    </>
   );
 }

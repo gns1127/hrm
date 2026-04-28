@@ -12,7 +12,6 @@ import PanelSelector from '@/app/components/PanelSelector';
 import TestGrid from '@/app/components/TestGrid';
 import ResultDisplay from '@/app/components/ResultDisplay';
 
-// 빈 반응 배열 생성
 function createEmptyReactions(): CellReaction[] {
   return Array.from({ length: 11 }, (_, i) => ({
     cellNumber: i + 1,
@@ -29,31 +28,19 @@ export default function NewReagentTestPage() {
   const [showResult, setShowResult] = useState(false);
   const [notes, setNotes] = useState('');
 
-  useEffect(() => {
-    setPanels(getPanels());
-  }, []);
+  useEffect(() => { setPanels(getPanels()); }, []);
 
   const selectedPanel = selectedPanelId ? getPanel(selectedPanelId) : undefined;
 
-  // 소거법 분석 (LISS + Enzyme 동시)
   const allAntigens = getDynamicAllAntigens();
   const results: AntibodyIdentificationResult | null = selectedPanel
     ? identifyAntibodiesRuleOut(selectedPanel, reactions, allAntigens)
     : null;
 
   const handleAnalyze = () => {
-    if (!patient.name.trim()) {
-      alert('환자 성명을 입력해주세요.');
-      return;
-    }
-    if (!patient.dateOfBirth) {
-      alert('환자 생년월일을 입력해주세요.');
-      return;
-    }
-    if (!selectedPanel) {
-      alert('패널을 선택해주세요.');
-      return;
-    }
+    if (!patient.name.trim()) { alert('환자 성명을 입력해주세요.'); return; }
+    if (!patient.dateOfBirth) { alert('환자 생년월일을 입력해주세요.'); return; }
+    if (!selectedPanel) { alert('패널을 선택해주세요.'); return; }
     setShowResult(true);
   };
 
@@ -73,75 +60,121 @@ export default function NewReagentTestPage() {
   };
 
   return (
-    <div className="rounded-xl border border-card-border bg-card-bg p-6 shadow-sm">
-      <h1 className="mb-6 text-2xl font-bold">새 시약검사</h1>
-
-      {/* 환자 정보 */}
-      <div className="mb-6">
-        <h2 className="mb-3 text-lg font-semibold">환자 정보</h2>
-        <PatientForm patient={patient} onChange={setPatient} />
+    <div className="animate-screen-in">
+      {/* 페이지 헤더 */}
+      <div className="mb-7">
+        <div className="mb-3 flex items-center gap-2.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-accent">
+          <span className="block h-px w-[18px] bg-accent" />
+          Reagent Test · Step 02 / 03
+        </div>
+        <h1 className="mb-2.5 font-serif text-[40px] font-medium leading-[1.05] tracking-tight text-ink">
+          반응 입력
+        </h1>
+        <p className="max-w-[640px] text-[14.5px] leading-relaxed text-ink-2">
+          각 셀의 LISS·Enzyme 반응 강도를 입력하면 시스템이 실시간으로 의심 항체를 계산합니다.
+        </p>
       </div>
 
-      {/* 패널 선택 */}
-      <div className="mb-6 max-w-md">
-        <PanelSelector panels={panels} selectedId={selectedPanelId} onChange={setSelectedPanelId} />
+      {/* 환자 정보 + 패널 선택 — 워밍 배경 폼 */}
+      <div className="mb-6 rounded-[10px] border border-[#ede7dc] bg-bg-warm px-5 py-[18px] dark:border-line dark:bg-card-bg">
+        <div className="grid items-end gap-4" style={{ gridTemplateColumns: '1.4fr 1fr 1fr auto' }}>
+          <PatientForm patient={patient} onChange={setPatient} />
+          <div className="flex flex-col gap-[6px]">
+            <PanelSelector panels={panels} selectedId={selectedPanelId} onChange={setSelectedPanelId} />
+          </div>
+        </div>
       </div>
 
-      {/* 반응 입력 그리드 */}
+      {/* 패널 그리드 */}
       {selectedPanel && (
-        <div className="mb-6">
-          <h2 className="mb-3 text-lg font-semibold">반응 입력</h2>
-          <p className="mb-3 text-sm text-slate-500">
-            LISS(1차)와 Enzyme(2차) 반응을 동시에 입력하세요. 셀 클릭으로 강도 입력 (0 → 1+ → 2+ → 3+ → 4+ → mf). 우클릭으로 초기화.
-          </p>
-          <TestGrid
-            panel={selectedPanel}
-            reactions={reactions}
-            onReactionsChange={setReactions}
-          />
-        </div>
+        <>
+          <div className="mb-4 flex items-baseline gap-3.5">
+            <h2 className="font-serif text-[22px] font-medium tracking-tight">Panel grid</h2>
+            <span className="h-px flex-1 bg-line" />
+            <span className="font-mono text-[11px] tracking-[0.06em] text-ink-3">
+              {selectedPanel.cells.length} × {Object.keys(selectedPanel.cells[0]?.antigens || {}).length} cells
+            </span>
+          </div>
+          <TestGrid panel={selectedPanel} reactions={reactions} onReactionsChange={setReactions} />
+        </>
       )}
 
-      {/* 분석 버튼 */}
+      {/* 결과 영역 */}
       {selectedPanel && (
-        <div className="mb-6">
-          <button
-            onClick={handleAnalyze}
-            className="rounded-md bg-blue-600 px-6 py-2 text-sm font-medium text-white hover:bg-blue-700"
-          >
-            소거법 분석 결과 확인
-          </button>
-        </div>
-      )}
-
-      {/* 결과 표시 */}
-      {showResult && results && (
-        <div className="mb-6">
-          <h2 className="mb-3 text-lg font-semibold">검사 결과 (소거법)</h2>
-          <ResultDisplay results={results} />
-
-          {/* 메모 */}
-          <div className="mt-4">
-            <label className="mb-1 block text-sm font-medium">메모</label>
-            <textarea
-              value={notes}
-              onChange={e => setNotes(e.target.value)}
-              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
-              rows={2}
-              placeholder="추가 메모 (선택사항)"
-            />
+        <>
+          <div className="mb-4 mt-7 flex items-baseline gap-3.5">
+            <h2 className="font-serif text-[22px] font-medium tracking-tight">Computed antibodies</h2>
+            <span className="h-px flex-1 bg-line" />
+            <span className="font-mono text-[11px] tracking-[0.06em] text-ink-3">
+              {showResult ? 'Complete' : 'Live'}
+            </span>
           </div>
 
-          {/* 저장 버튼 */}
-          <div className="mt-4 flex gap-3">
+          {!showResult ? (
             <button
-              onClick={handleSave}
-              className="rounded-md bg-green-600 px-6 py-2 text-sm font-medium text-white hover:bg-green-700"
+              onClick={handleAnalyze}
+              className="rounded-lg px-6 py-[9px] text-[13.5px] font-medium text-white"
+              style={{
+                background: 'var(--accent)',
+                boxShadow: '0 1px 0 rgba(255,255,255,0.12) inset, 0 4px 10px -4px rgba(30,78,216,0.4)',
+              }}
             >
-              검사 저장
+              소거법 분석 결과 확인
             </button>
-          </div>
-        </div>
+          ) : results && (
+            <>
+              <ResultDisplay results={results} />
+
+              {/* 메모 */}
+              <div className="mt-6">
+                <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3">
+                  메모
+                </label>
+                <textarea
+                  value={notes}
+                  onChange={e => setNotes(e.target.value)}
+                  className="w-full rounded-[7px] border border-line-strong bg-card-bg px-3 py-2 text-[13.5px] text-ink transition-colors focus:border-accent focus:outline-none focus:ring-[3px] focus:ring-accent/12 dark:bg-slate-900"
+                  rows={2}
+                  placeholder="추가 메모 (선택사항)"
+                />
+              </div>
+
+              {/* 액션 바 */}
+              <div className="mt-5 flex items-center gap-3 border-t border-line pt-5">
+                <div className="flex items-center gap-1.5 text-[11.5px] text-ink-3">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
+                  </svg>
+                  <span>자동 저장됨 · 방금 전</span>
+                </div>
+                <div className="flex-1" />
+                <button
+                  onClick={() => router.push('/test')}
+                  className="rounded-lg border border-line-strong bg-card-bg px-4 py-[9px] text-[13.5px] font-medium text-ink hover:bg-background"
+                >
+                  취소
+                </button>
+                <button
+                  onClick={handleSave}
+                  className="rounded-lg bg-ink px-4 py-[9px] text-[13.5px] font-medium text-white dark:bg-accent"
+                  style={{ boxShadow: '0 1px 0 rgba(255,255,255,0.1) inset, 0 1px 2px rgba(0,0,0,0.08)' }}
+                >
+                  초안 저장
+                </button>
+                <button
+                  onClick={handleSave}
+                  className="rounded-lg px-4 py-[9px] text-[13.5px] font-medium text-white"
+                  style={{
+                    background: 'var(--accent)',
+                    boxShadow: '0 1px 0 rgba(255,255,255,0.12) inset, 0 4px 10px -4px rgba(30,78,216,0.4)',
+                  }}
+                >
+                  확정 및 보고
+                </button>
+              </div>
+            </>
+          )}
+        </>
       )}
     </div>
   );

@@ -32,10 +32,7 @@ export default function AboTestDetailPage() {
 
   useEffect(() => {
     const t = getAboTest(testId);
-    if (!t) {
-      router.push('/test');
-      return;
-    }
+    if (!t) { router.push('/test'); return; }
     setTest(t);
     setReferences(getAboSubgroups());
   }, [testId, router]);
@@ -48,103 +45,86 @@ export default function AboTestDetailPage() {
     .filter((r): r is AboSubgroup => !!r);
 
   return (
-    <div className="rounded-xl border border-card-border bg-card-bg p-6 shadow-sm">
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">ABO 아형검사 상세</h1>
-        <span className="text-sm text-slate-500">{formatDate(test.testDate)}</span>
-      </div>
-
-      {/* 환자 정보 */}
-      <div className="mb-6">
-        <h2 className="mb-3 text-lg font-semibold">환자 정보</h2>
-        <PatientForm patient={test.patient} onChange={() => {}} readOnly />
-      </div>
-
-      {/* 반응 값 */}
-      <div className="mb-6">
-        <h2 className="mb-3 text-lg font-semibold">반응 입력값</h2>
-        <div className="space-y-4">
-          {GROUP_ORDER.map(group => {
-            const fields = FIELDS.filter(f => f.group === group);
-            return (
-              <div
-                key={group}
-                className="rounded-lg border border-slate-200 p-4 dark:border-slate-800"
-              >
-                <div className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-300">
-                  {group}
-                </div>
-                <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-                  {fields.map(f => (
-                    <div key={f.key}>
-                      <div className="mb-1 text-xs font-medium text-slate-500">{f.label}</div>
-                      <div className="rounded-md border border-slate-200 px-2 py-1.5 text-sm dark:border-slate-800">
-                        {test.reactions[f.key] || <span className="text-slate-400">-</span>}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
+    <div className="animate-screen-in">
+      {/* 페이지 헤더 */}
+      <div className="mb-7">
+        <div className="mb-3 flex items-center gap-2.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-v2-purple">
+          <span className="block h-px w-[18px] bg-v2-purple" />
+          ABO Subgroup Detail
+        </div>
+        <div className="flex items-center justify-between">
+          <h1 className="font-serif text-[40px] font-medium leading-[1.05] tracking-tight text-ink">
+            ABO 아형검사 상세
+          </h1>
+          <span className="tnum text-[13px] text-ink-3">{formatDate(test.testDate)}</span>
         </div>
       </div>
 
-      {/* 검사 결과 (검사하기 화면과 동일 레이아웃) */}
-      <div className="mb-6 rounded-lg border border-slate-200 p-5 dark:border-slate-800">
-        <h2 className="mb-3 text-lg font-semibold">검사 결과</h2>
+      {/* 환자 정보 */}
+      <div className="mb-6 rounded-[10px] border border-[#ede7dc] bg-bg-warm px-5 py-[18px] dark:border-line dark:bg-card-bg">
+        <div className="grid items-end gap-4" style={{ gridTemplateColumns: '1fr 1fr' }}>
+          <PatientForm patient={test.patient} onChange={() => {}} readOnly />
+        </div>
+      </div>
 
+      {/* 반응 입력값 */}
+      <div className="mb-4 flex items-baseline gap-3.5">
+        <h2 className="font-serif text-[22px] font-medium tracking-tight">반응 입력값</h2>
+        <span className="h-px flex-1 bg-line" />
+      </div>
+      <div className="mb-6 space-y-3">
+        {GROUP_ORDER.map(group => {
+          const fields = FIELDS.filter(f => f.group === group);
+          return (
+            <div key={group} className="rounded-[10px] border border-line bg-card-bg p-4" style={{ boxShadow: 'var(--shadow-1)' }}>
+              <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">{group}</div>
+              <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+                {fields.map(f => (
+                  <div key={f.key}>
+                    <div className="mb-1 text-[10.5px] font-medium text-ink-3">{f.label}</div>
+                    <div className="rounded-[7px] border border-line bg-background px-2.5 py-1.5 text-[13px] text-ink">
+                      {test.reactions[f.key] || <span className="text-ink-3">-</span>}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* 검사 결과 */}
+      <div className="mb-4 flex items-baseline gap-3.5">
+        <h2 className="font-serif text-[22px] font-medium tracking-tight">검사 결과</h2>
+        <span className="h-px flex-1 bg-line" />
+      </div>
+      <div className="mb-6 rounded-[10px] border border-line bg-card-bg p-5" style={{ boxShadow: 'var(--shadow-1)' }}>
         {selected ? (
-          <div className="flex items-center gap-4 rounded-md border border-blue-200 bg-blue-50 px-5 py-4 dark:border-blue-900/40 dark:bg-blue-950/20">
-            <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-blue-600 text-white dark:bg-blue-500">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-6 w-6"
-              >
+          <div className="flex items-center gap-4 rounded-[10px] border border-blue-300 px-5 py-4 dark:border-blue-800" style={{ background: 'linear-gradient(180deg, #f4f7ff 0%, var(--card-bg) 100%)' }}>
+            <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full text-white" style={{ background: 'var(--accent)' }}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
                 <polyline points="20 6 9 17 4 12" />
               </svg>
             </div>
             <div>
-              <div className="text-xs font-medium text-blue-700 dark:text-blue-300">
-                확정 아형
-              </div>
-              <div className="mt-0.5 text-2xl font-extrabold text-blue-800 dark:text-blue-200">
-                {selected.name}
-              </div>
+              <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-accent-ink">확정 아형</div>
+              <div className="mt-0.5 font-serif text-[28px] font-medium tracking-tight text-ink">{selected.name}</div>
               {candidateRefs.length > 1 && (
-                <div className="mt-0.5 text-xs text-blue-600/80 dark:text-blue-300/80">
-                  후보 {candidateRefs.length}개 중 확정됨
-                </div>
+                <div className="mt-0.5 text-[11px] text-ink-3">후보 {candidateRefs.length}개 중 확정됨</div>
               )}
             </div>
           </div>
         ) : candidateRefs.length === 0 ? (
-          <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm dark:border-amber-900/40 dark:bg-amber-950/20">
-            <div className="mb-1 font-semibold text-amber-800 dark:text-amber-300">
-              일치하는 아형 없음
-            </div>
-            <p className="text-xs text-amber-700 dark:text-amber-400">
-              저장 시점에 참조표와 일치하는 후보가 없었습니다.
-            </p>
+          <div className="rounded-[10px] border border-amber-300 bg-amber-tint px-4 py-3 dark:border-amber-800">
+            <div className="mb-1 text-[13px] font-semibold text-v2-amber">일치하는 아형 없음</div>
+            <p className="text-[12px] text-ink-3">저장 시점에 참조표와 일치하는 후보가 없었습니다.</p>
           </div>
         ) : (
           <div>
-            <p className="mb-3 text-sm text-slate-600 dark:text-slate-400">
-              {candidateRefs.length}개의 후보가 일치했으나 확정되지 않았습니다 (미확정).
-            </p>
+            <p className="mb-3 text-[13px] text-ink-2">{candidateRefs.length}개의 후보가 일치했으나 확정되지 않았습니다 (미확정).</p>
             <div className="flex flex-wrap gap-2">
               {candidateRefs.map(c => (
-                <span
-                  key={c.id}
-                  className="rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold dark:border-slate-700"
-                >
-                  {c.name}
-                </span>
+                <span key={c.id} className="rounded-[7px] border border-line-strong px-4 py-2 text-[13px] font-semibold text-ink">{c.name}</span>
               ))}
             </div>
           </div>
@@ -154,17 +134,24 @@ export default function AboTestDetailPage() {
       {/* 메모 */}
       {test.notes && (
         <div className="mb-6">
-          <h2 className="mb-3 text-lg font-semibold">메모</h2>
-          <p className="text-sm">{test.notes}</p>
+          <div className="mb-3 flex items-baseline gap-3.5">
+            <h2 className="font-serif text-[22px] font-medium tracking-tight">메모</h2>
+            <span className="h-px flex-1 bg-line" />
+          </div>
+          <p className="text-[13.5px] leading-relaxed text-ink-2">{test.notes}</p>
         </div>
       )}
 
-      <button
-        onClick={() => router.push('/test')}
-        className="rounded-md border border-slate-300 px-6 py-2 text-sm font-medium hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-900"
-      >
-        목록으로
-      </button>
+      {/* 액션 바 */}
+      <div className="flex items-center gap-3 border-t border-line pt-5">
+        <div className="flex-1" />
+        <button
+          onClick={() => router.push('/test')}
+          className="rounded-lg border border-line-strong bg-card-bg px-4 py-[9px] text-[13.5px] font-medium text-ink hover:bg-background"
+        >
+          목록으로
+        </button>
+      </div>
     </div>
   );
 }

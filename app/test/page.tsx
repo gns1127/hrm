@@ -17,23 +17,18 @@ export default function TestListPage() {
   const [tests, setTests] = useState<AnyTest[]>([]);
   const [aboRefs, setAboRefs] = useState<AboSubgroup[]>([]);
 
-  // 입력 중 상태 (staged — 아직 적용 전)
   const [inputDateFrom, setInputDateFrom] = useState('');
   const [inputDateTo, setInputDateTo] = useState('');
   const [inputName, setInputName] = useState('');
   const [inputDob, setInputDob] = useState('');
 
-  // 실제 적용된 검색 조건 (검색 버튼 클릭 시 반영)
   const [filterDateFrom, setFilterDateFrom] = useState('');
   const [filterDateTo, setFilterDateTo] = useState('');
   const [filterName, setFilterName] = useState('');
   const [filterDob, setFilterDob] = useState('');
 
-  useEffect(() => {
-    reload();
-  }, []);
+  useEffect(() => { reload(); }, []);
 
-  // 검색 조건 적용 결과
   const filteredTests = useMemo(() => {
     const nameKeyword = filterName.trim().toLowerCase();
     const dobKeyword = filterDob.trim();
@@ -46,8 +41,7 @@ export default function TestListPage() {
     });
   }, [tests, filterDateFrom, filterDateTo, filterName, filterDob]);
 
-  const hasFilter =
-    !!filterDateFrom || !!filterDateTo || !!filterName.trim() || !!filterDob.trim();
+  const hasFilter = !!filterDateFrom || !!filterDateTo || !!filterName.trim() || !!filterDob.trim();
 
   const handleSearch = () => {
     setFilterDateFrom(inputDateFrom);
@@ -57,14 +51,10 @@ export default function TestListPage() {
   };
 
   const handleReset = () => {
-    setInputDateFrom('');
-    setInputDateTo('');
-    setInputName('');
-    setInputDob('');
-    setFilterDateFrom('');
-    setFilterDateTo('');
-    setFilterName('');
-    setFilterDob('');
+    setInputDateFrom(''); setInputDateTo('');
+    setInputName(''); setInputDob('');
+    setFilterDateFrom(''); setFilterDateTo('');
+    setFilterName(''); setFilterDob('');
   };
 
   const onKeyDownSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -79,11 +69,8 @@ export default function TestListPage() {
   const handleDelete = (e: React.MouseEvent, test: AnyTest) => {
     e.stopPropagation();
     if (!confirm('이 검사 기록을 삭제하시겠습니까?')) return;
-    if (test.testType === 'reagent') {
-      deleteTest(test.id);
-    } else {
-      deleteAboTest(test.id);
-    }
+    if (test.testType === 'reagent') deleteTest(test.id);
+    else deleteAboTest(test.id);
     reload();
   };
 
@@ -95,113 +82,79 @@ export default function TestListPage() {
   const aboName = (id: string | null) =>
     id ? aboRefs.find(r => r.id === id)?.name ?? '미확정' : '미확정';
 
+  // 환자명 첫 글자로 아바타 생성
+  const avatarChar = (name: string) => name.charAt(0) || '?';
+
   return (
-    <div className="rounded-xl border border-card-border bg-card-bg p-6 shadow-sm">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold">검사 이력</h1>
+    <div className="animate-screen-in">
+      {/* 페이지 헤더 */}
+      <div className="mb-7">
+        <div className="mb-3 flex items-center gap-2.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-accent">
+          <span className="block h-px w-[18px] bg-accent" />
+          Audit Log
+        </div>
+        <h1 className="mb-2.5 font-serif text-[40px] font-medium leading-[1.05] tracking-tight text-ink">
+          검사 이력
+        </h1>
+        <p className="max-w-[640px] text-[14.5px] leading-relaxed text-ink-2">
+          확정·취소된 모든 검사의 시간순 기록. 환자·날짜·유형으로 필터링하거나 CSV로 내보낼 수 있습니다.
+        </p>
       </div>
 
-      {/* 검색 조건 — 가로정렬 인라인 폼 */}
-      <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50/60 px-5 py-4 dark:border-slate-800 dark:bg-slate-900/40">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          {/* 검사기간 */}
-          <div className="flex items-center gap-2">
-            <label className="whitespace-nowrap text-sm font-medium text-slate-700 dark:text-slate-300">
-              검사기간
-            </label>
-            <span className="text-slate-400">:</span>
-            <input
-              type="date"
-              value={inputDateFrom}
-              onChange={e => setInputDateFrom(e.target.value)}
-              onKeyDown={onKeyDownSearch}
-              className="rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
-            />
-            <span className="text-slate-400">~</span>
-            <input
-              type="date"
-              value={inputDateTo}
-              onChange={e => setInputDateTo(e.target.value)}
-              onKeyDown={onKeyDownSearch}
-              className="rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
-            />
+      {/* 필터 바 */}
+      <div className="mb-4 rounded-[10px] border border-line bg-card-bg px-5 py-[18px]" style={{ boxShadow: 'var(--shadow-1)' }}>
+        <div className="flex flex-wrap items-end gap-4">
+          <div className="flex flex-col gap-[5px]">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3">시작일</span>
+            <input type="date" value={inputDateFrom} onChange={e => setInputDateFrom(e.target.value)} onKeyDown={onKeyDownSearch}
+              className="tnum rounded-[7px] border border-line-strong bg-card-bg px-3 py-[9px] text-[13.5px] text-ink transition-colors focus:border-accent focus:outline-none focus:ring-[3px] focus:ring-accent/12 dark:bg-slate-900" />
           </div>
-
-          {/* 이름 */}
-          <div className="flex items-center gap-2">
-            <label className="whitespace-nowrap text-sm font-medium text-slate-700 dark:text-slate-300">
-              이름
-            </label>
-            <span className="text-slate-400">:</span>
-            <input
-              type="text"
-              value={inputName}
-              onChange={e => setInputName(e.target.value)}
-              onKeyDown={onKeyDownSearch}
-              placeholder="환자명 일부"
-              className="w-36 rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
-            />
+          <div className="flex flex-col gap-[5px]">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3">종료일</span>
+            <input type="date" value={inputDateTo} onChange={e => setInputDateTo(e.target.value)} onKeyDown={onKeyDownSearch}
+              className="tnum rounded-[7px] border border-line-strong bg-card-bg px-3 py-[9px] text-[13.5px] text-ink transition-colors focus:border-accent focus:outline-none focus:ring-[3px] focus:ring-accent/12 dark:bg-slate-900" />
           </div>
-
-          {/* 생년월일 */}
-          <div className="flex items-center gap-2">
-            <label className="whitespace-nowrap text-sm font-medium text-slate-700 dark:text-slate-300">
-              생년월일
-            </label>
-            <span className="text-slate-400">:</span>
-            <input
-              type="date"
-              value={inputDob}
-              onChange={e => setInputDob(e.target.value)}
-              onKeyDown={onKeyDownSearch}
-              className="rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
-            />
+          <div className="flex flex-col gap-[5px]">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3">환자명</span>
+            <input type="text" value={inputName} onChange={e => setInputName(e.target.value)} onKeyDown={onKeyDownSearch} placeholder="예: 김민수" style={{ width: 160 }}
+              className="rounded-[7px] border border-line-strong bg-card-bg px-3 py-[9px] text-[13.5px] text-ink transition-colors focus:border-accent focus:outline-none focus:ring-[3px] focus:ring-accent/12 dark:bg-slate-900" />
           </div>
-
-          {/* 액션 버튼 (우측 끝 정렬) */}
-          <div className="ml-auto flex items-center gap-2">
-            <button
-              onClick={handleSearch}
-              className="rounded-md bg-blue-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
-            >
-              검색
-            </button>
-            <button
-              onClick={handleReset}
-              className="rounded-md border border-slate-300 bg-white px-4 py-1.5 text-sm font-medium hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-900"
-            >
-              초기화
-            </button>
+          <div className="flex flex-col gap-[5px]">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3">검사 유형</span>
+            <select className="rounded-[7px] border border-line-strong bg-card-bg px-3 py-[9px] text-[13.5px] text-ink transition-colors focus:border-accent focus:outline-none focus:ring-[3px] focus:ring-accent/12 dark:bg-slate-900">
+              <option>전체</option><option>시약 검사</option><option>ABO 아형</option>
+            </select>
           </div>
-        </div>
-
-        {/* 결과 카운트 — 하단에 별도 한 줄 */}
-        <div className="mt-3 border-t border-slate-200 pt-2 text-xs text-slate-500 dark:border-slate-800">
-          {hasFilter ? (
-            <>
-              검색 결과 <span className="font-semibold text-slate-900 dark:text-slate-100">{filteredTests.length}</span>건 / 전체 {tests.length}건
-            </>
-          ) : (
-            <>전체 {tests.length}건</>
+          <button onClick={handleSearch}
+            className="mb-px rounded-lg bg-ink px-4 py-[9px] text-[13px] font-medium text-white dark:bg-accent"
+            style={{ boxShadow: '0 1px 0 rgba(255,255,255,0.1) inset, 0 1px 2px rgba(0,0,0,0.08)' }}>
+            검색
+          </button>
+          {hasFilter && (
+            <button onClick={handleReset} className="mb-px text-[13px] font-medium text-accent hover:underline">초기화</button>
           )}
+
+          <div className="ml-auto flex items-center gap-3 text-[11.5px] text-ink-3">
+            <span className="tnum font-serif text-[20px] font-medium text-ink">{hasFilter ? filteredTests.length : tests.length}</span>
+            <span>건</span>
+          </div>
         </div>
       </div>
 
       {tests.length === 0 ? (
-        <p className="text-slate-500">검사 이력이 없습니다.</p>
+        <p className="text-ink-3">검사 이력이 없습니다.</p>
       ) : filteredTests.length === 0 ? (
-        <p className="text-slate-500">검색 조건에 일치하는 검사 이력이 없습니다.</p>
+        <p className="text-ink-3">검색 조건에 일치하는 검사 이력이 없습니다.</p>
       ) : (
-        <div className="overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800">
-          <table className="w-full border-collapse text-sm">
+        <div className="overflow-hidden rounded-[10px] border border-line bg-card-bg" style={{ boxShadow: 'var(--shadow-1)' }}>
+          <table className="w-full border-collapse text-[13px]">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900">
-                <th className="px-4 py-3 text-left font-medium text-slate-500">환자명</th>
-                <th className="px-4 py-3 text-left font-medium text-slate-500">생년월일</th>
-                <th className="px-4 py-3 text-left font-medium text-slate-500">검사일</th>
-                <th className="px-4 py-3 text-left font-medium text-slate-500">검사구분</th>
-                <th className="px-4 py-3 text-left font-medium text-slate-500">결과</th>
-                <th className="w-12 px-4 py-3" />
+              <tr>
+                <th className="border-b border-line bg-[#fafbfd] px-[18px] py-3 text-left text-[10.5px] font-semibold uppercase tracking-[0.08em] text-ink-3 dark:bg-slate-900">환자</th>
+                <th className="border-b border-line bg-[#fafbfd] px-[18px] py-3 text-left text-[10.5px] font-semibold uppercase tracking-[0.08em] text-ink-3 dark:bg-slate-900">검사일</th>
+                <th className="border-b border-line bg-[#fafbfd] px-[18px] py-3 text-left text-[10.5px] font-semibold uppercase tracking-[0.08em] text-ink-3 dark:bg-slate-900">유형</th>
+                <th className="border-b border-line bg-[#fafbfd] px-[18px] py-3 text-left text-[10.5px] font-semibold uppercase tracking-[0.08em] text-ink-3 dark:bg-slate-900">결과</th>
+                <th className="w-12 border-b border-line bg-[#fafbfd] px-[18px] py-3 dark:bg-slate-900" />
               </tr>
             </thead>
             <tbody>
@@ -209,27 +162,43 @@ export default function TestListPage() {
                 <tr
                   key={`${test.testType}-${test.id}`}
                   onClick={() => goDetail(test)}
-                  className="group cursor-pointer border-b border-slate-100 transition hover:bg-blue-50/50 dark:border-slate-900 dark:hover:bg-blue-950/30"
+                  className="group cursor-pointer border-t border-[#f2f4f7] transition-colors hover:bg-[#fafbfd] dark:border-slate-800 dark:hover:bg-slate-800/50"
                 >
-                  <td className="px-4 py-3 font-medium text-blue-700 group-hover:underline dark:text-blue-300">
-                    {test.patient.name}
+                  {/* 환자 (아바타 포함) */}
+                  <td className="px-[18px] py-3.5">
+                    <div className="flex items-center gap-3">
+                      <div
+                        className="flex h-[30px] w-[30px] items-center justify-center rounded-full text-[11px] font-bold text-white"
+                        style={{
+                          background: test.testType === 'reagent'
+                            ? 'linear-gradient(135deg, #c7d7ff, #3b6ef5)'
+                            : 'linear-gradient(135deg, #e2d0f9, #8b5cf6)',
+                        }}
+                      >
+                        {avatarChar(test.patient.name)}
+                      </div>
+                      <div>
+                        <div className="font-semibold text-ink">{test.patient.name}</div>
+                        <div className="font-mono text-[10.5px] text-ink-3">{test.patient.dateOfBirth}</div>
+                      </div>
+                    </div>
                   </td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-400">{test.patient.dateOfBirth}</td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-400">{formatDate(test.testDate)}</td>
-                  <td className="px-4 py-3">
+                  <td className="tnum px-[18px] py-3.5">{formatDate(test.testDate)}</td>
+                  <td className="px-[18px] py-3.5">
                     {test.testType === 'reagent' ? (
-                      <span className="rounded bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-950 dark:text-blue-300">
-                        시약검사
+                      <span className="inline-flex items-center gap-[5px] rounded-[5px] border border-blue-300 bg-accent-tint px-2 py-[3px] text-[11px] font-semibold text-accent-ink dark:border-blue-800">
+                        <span className="h-[5px] w-[5px] rounded-full bg-accent" />
+                        시약 검사
                       </span>
                     ) : (
-                      <span className="rounded bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-700 dark:bg-purple-950 dark:text-purple-300">
+                      <span className="inline-flex items-center gap-[5px] rounded-[5px] border border-purple-300 bg-purple-tint px-2 py-[3px] text-[11px] font-semibold text-v2-purple dark:border-purple-800">
+                        <span className="h-[5px] w-[5px] rounded-full bg-v2-purple" />
                         ABO 아형
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-[18px] py-3.5">
                     {test.testType === 'reagent' ? (
-                      // 소거법 결과가 있으면 의심 항체 표시, 없으면 레거시 표시
                       test.ruleOutResults ? (
                         (() => {
                           const dn = getDynamicAntigenDisplayNames();
@@ -238,36 +207,33 @@ export default function TestListPage() {
                           return (lissSuspects.length > 0 || enzymeSuspects.length > 0) ? (
                             <div className="flex flex-wrap gap-1">
                               {lissSuspects.map(r => (
-                                <span key={`l-${r.antigen}`} className="rounded bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-900 dark:text-blue-300">
+                                <span key={`l-${r.antigen}`} className="inline-flex items-center gap-[5px] rounded-[5px] border border-blue-300 bg-accent-tint px-2 py-[3px] text-[11px] font-semibold text-accent-ink dark:border-blue-800">
                                   Anti-{dn[r.antigen] ?? r.antigen}
                                 </span>
                               ))}
                               {enzymeSuspects.filter(r => !lissSuspects.some(l => l.antigen === r.antigen)).map(r => (
-                                <span key={`e-${r.antigen}`} className="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-900 dark:text-amber-300">
+                                <span key={`e-${r.antigen}`} className="inline-flex items-center gap-[5px] rounded-[5px] border border-amber-300 bg-amber-tint px-2 py-[3px] text-[11px] font-semibold text-v2-amber dark:border-amber-800">
                                   Anti-{dn[r.antigen] ?? r.antigen}
                                 </span>
                               ))}
                             </div>
                           ) : (
-                            <span className="text-xs text-slate-400">없음</span>
+                            <span className="text-xs italic text-ink-3">검출되지 않음</span>
                           );
                         })()
                       ) : test.identifiedAntibodies && test.identifiedAntibodies.length > 0 ? (
                         <div className="flex flex-wrap gap-1">
                           {test.identifiedAntibodies.map(ab => (
-                            <span
-                              key={ab}
-                              className="rounded bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700 dark:bg-red-900 dark:text-red-300"
-                            >
+                            <span key={ab} className="rounded-[5px] border border-red-300 bg-red-50 px-2 py-[3px] text-[11px] font-semibold text-danger dark:border-red-800 dark:bg-red-950">
                               Anti-{ab}
                             </span>
                           ))}
                         </div>
                       ) : (
-                        <span className="text-xs text-slate-400">없음</span>
+                        <span className="text-xs italic text-ink-3">검출되지 않음</span>
                       )
                     ) : (
-                      <span className="text-sm font-medium">{aboName(test.selectedSubgroupId)}</span>
+                      <span className="font-serif text-[15px] font-medium">{aboName(test.selectedSubgroupId)}</span>
                     )}
                   </td>
                   <td className="px-2 py-2 text-right">
@@ -275,23 +241,10 @@ export default function TestListPage() {
                       onClick={e => handleDelete(e, test)}
                       aria-label="검사 기록 삭제"
                       title="삭제"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-400 opacity-0 transition hover:bg-red-50 hover:text-red-600 group-hover:opacity-100 dark:hover:bg-red-950 dark:hover:text-red-400"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-md text-ink-3 opacity-0 transition hover:bg-red-50 hover:text-danger group-hover:opacity-100 dark:hover:bg-red-950"
                     >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="h-4 w-4"
-                      >
-                        <path d="M3 6h18" />
-                        <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                        <path d="M10 11v6" />
-                        <path d="M14 11v6" />
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+                        <path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6" /><path d="M14 11v6" />
                       </svg>
                     </button>
                   </td>

@@ -21,10 +21,7 @@ export default function TestDetailPage() {
 
   useEffect(() => {
     const t = getTest(testId);
-    if (!t) {
-      router.push('/test');
-      return;
-    }
+    if (!t) { router.push('/test'); return; }
     setTest(t);
     const p = getPanel(t.panelId);
     if (p) setPanel(p);
@@ -32,85 +29,102 @@ export default function TestDetailPage() {
 
   if (!test || !panel) return null;
 
-  // 레거시 데이터 감지: reactions 키에 LISS 또는 Enzyme이 있는지 확인
   const hasNewPhases = test.cellReactions.some(cr => {
     const keys = Object.keys(cr.reactions);
     return keys.includes('LISS') || keys.includes('Enzyme');
   });
 
-  // 소거법 결과 계산 (신규 데이터만)
   const allAntigens = getDynamicAllAntigens();
   const results = hasNewPhases
     ? identifyAntibodiesRuleOut(panel, test.cellReactions, allAntigens)
     : null;
 
   return (
-    <div className="rounded-xl border border-card-border bg-card-bg p-6 shadow-sm">
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">검사 결과 상세</h1>
-        <span className="text-sm text-slate-500">{formatDate(test.testDate)}</span>
+    <div className="animate-screen-in">
+      {/* 페이지 헤더 */}
+      <div className="mb-7">
+        <div className="mb-3 flex items-center gap-2.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-accent">
+          <span className="block h-px w-[18px] bg-accent" />
+          Test Detail
+        </div>
+        <div className="flex items-center justify-between">
+          <h1 className="font-serif text-[40px] font-medium leading-[1.05] tracking-tight text-ink">
+            검사 결과 상세
+          </h1>
+          <span className="tnum text-[13px] text-ink-3">{formatDate(test.testDate)}</span>
+        </div>
       </div>
 
       {/* 환자 정보 */}
-      <div className="mb-6">
-        <h2 className="mb-3 text-lg font-semibold">환자 정보</h2>
-        <PatientForm patient={test.patient} onChange={() => {}} readOnly />
+      <div className="mb-6 rounded-[10px] border border-[#ede7dc] bg-bg-warm px-5 py-[18px] dark:border-line dark:bg-card-bg">
+        <div className="grid items-end gap-4" style={{ gridTemplateColumns: '1fr 1fr 1fr' }}>
+          <PatientForm patient={test.patient} onChange={() => {}} readOnly />
+          <div className="flex flex-col gap-[6px]">
+            <label className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3">사용 패널</label>
+            <p className="text-[13.5px] font-medium text-ink">{panel.name}</p>
+          </div>
+        </div>
       </div>
 
-      {/* 패널 + 반응 결과 */}
-      <div className="mb-6">
-        <h2 className="mb-3 text-lg font-semibold">
-          반응 결과 <span className="text-sm font-normal text-slate-500">({panel.name})</span>
-        </h2>
-        {hasNewPhases ? (
-          <TestGrid
-            panel={panel}
-            reactions={test.cellReactions}
-            onReactionsChange={() => {}}
-            readOnly
-          />
-        ) : (
-          // 레거시 데이터: 기존 반응 데이터를 간단 테이블로 표시
-          <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950">
-            <p className="text-sm text-amber-700 dark:text-amber-300">
-              ⚠ 이전 버전(RT/37°C/AHG/Enzyme)으로 기록된 검사입니다. 소거법 분석은 새 검사에서만 지원됩니다.
-            </p>
-            {test.identifiedAntibodies && test.identifiedAntibodies.length > 0 && (
-              <div className="mt-2">
-                <span className="text-sm font-medium text-amber-800 dark:text-amber-200">기존 동정 결과: </span>
-                {test.identifiedAntibodies.map(ab => (
-                  <span key={ab} className="ml-1 rounded-full bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">
-                    Anti-{ab}
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+      {/* 반응 결과 */}
+      <div className="mb-4 flex items-baseline gap-3.5">
+        <h2 className="font-serif text-[22px] font-medium tracking-tight">반응 결과</h2>
+        <span className="h-px flex-1 bg-line" />
+        <span className="font-mono text-[11px] tracking-[0.06em] text-ink-3">{panel.cells.length} cells</span>
       </div>
+
+      {hasNewPhases ? (
+        <TestGrid panel={panel} reactions={test.cellReactions} onReactionsChange={() => {}} readOnly />
+      ) : (
+        <div className="mb-6 rounded-[10px] border border-amber-300 bg-amber-tint px-5 py-4 dark:border-amber-800">
+          <p className="text-[13px] text-v2-amber">
+            이전 버전(RT/37°C/AHG/Enzyme)으로 기록된 검사입니다. 소거법 분석은 새 검사에서만 지원됩니다.
+          </p>
+          {test.identifiedAntibodies && test.identifiedAntibodies.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              <span className="text-[13px] font-medium text-v2-amber">기존 동정 결과:</span>
+              {test.identifiedAntibodies.map(ab => (
+                <span key={ab} className="rounded-full bg-danger px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                  Anti-{ab}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* 동정 결과 */}
       {results && (
-        <div className="mb-6">
-          <h2 className="mb-3 text-lg font-semibold">항체 동정 결과 (소거법)</h2>
+        <div className="mt-7">
+          <div className="mb-4 flex items-baseline gap-3.5">
+            <h2 className="font-serif text-[22px] font-medium tracking-tight">항체 동정 결과</h2>
+            <span className="h-px flex-1 bg-line" />
+          </div>
           <ResultDisplay results={results} />
         </div>
       )}
 
       {/* 메모 */}
       {test.notes && (
-        <div className="mb-6">
-          <h2 className="mb-3 text-lg font-semibold">메모</h2>
-          <p className="text-sm">{test.notes}</p>
+        <div className="mt-7">
+          <div className="mb-3 flex items-baseline gap-3.5">
+            <h2 className="font-serif text-[22px] font-medium tracking-tight">메모</h2>
+            <span className="h-px flex-1 bg-line" />
+          </div>
+          <p className="text-[13.5px] leading-relaxed text-ink-2">{test.notes}</p>
         </div>
       )}
 
-      <button
-        onClick={() => router.push('/test')}
-        className="rounded-md border border-slate-300 px-6 py-2 text-sm font-medium hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-900"
-      >
-        목록으로
-      </button>
+      {/* 액션 바 */}
+      <div className="mt-7 flex items-center gap-3 border-t border-line pt-5">
+        <div className="flex-1" />
+        <button
+          onClick={() => router.push('/test')}
+          className="rounded-lg border border-line-strong bg-card-bg px-4 py-[9px] text-[13.5px] font-medium text-ink hover:bg-background"
+        >
+          목록으로
+        </button>
+      </div>
     </div>
   );
 }

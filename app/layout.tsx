@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Fraunces } from "next/font/google";
 import "./globals.css";
 import Sidebar from "./components/Sidebar";
+import Topbar from "./components/Topbar";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -11,6 +13,12 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin"],
+  axes: ["opsz"],
 });
 
 export const metadata: Metadata = {
@@ -40,15 +48,18 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} antialiased`}
       >
-        <div className="flex min-h-screen">
+        <div className="grid min-h-screen" style={{ gridTemplateColumns: '260px 1fr' }}>
           <Sidebar />
-          <main className="flex-1 overflow-auto">
-            <div className="mx-auto max-w-6xl px-6 py-8 lg:px-8">
-              {children}
-            </div>
-          </main>
+          <div className="flex flex-col overflow-y-auto">
+            <Topbar />
+            <main className="flex-1">
+              <div className="mx-auto max-w-[1200px] px-8 py-8 pb-16">
+                {children}
+              </div>
+            </main>
+          </div>
         </div>
       </body>
     </html>
