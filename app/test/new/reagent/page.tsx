@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AntibodyIdentificationResult, CellReaction, PatientInfo, ReagentPanel } from '@/app/types';
 import { getPanels, getPanel, saveTest } from '@/app/lib/storage';
-import { generateId, today } from '@/app/lib/utils';
+import { generateId, today, isExpired } from '@/app/lib/utils';
 import { identifyAntibodiesRuleOut } from '@/app/lib/antibody-algorithm';
 import { getDynamicAllAntigens } from '@/app/lib/codeStorage';
 import PatientForm from '@/app/components/PatientForm';
@@ -28,7 +28,8 @@ export default function NewReagentTestPage() {
   const [showResult, setShowResult] = useState(false);
   const [notes, setNotes] = useState('');
 
-  useEffect(() => { setPanels(getPanels()); }, []);
+  // 만료된 패널은 검사에 사용할 수 없으므로 선택 목록에서 제외
+  useEffect(() => { setPanels(getPanels().filter(p => !isExpired(p.expiryDate))); }, []);
 
   const selectedPanel = selectedPanelId ? getPanel(selectedPanelId) : undefined;
 
@@ -41,6 +42,7 @@ export default function NewReagentTestPage() {
     if (!patient.name.trim()) { alert('환자 성명을 입력해주세요.'); return; }
     if (!patient.dateOfBirth) { alert('환자 생년월일을 입력해주세요.'); return; }
     if (!selectedPanel) { alert('패널을 선택해주세요.'); return; }
+    if (isExpired(selectedPanel.expiryDate)) { alert('유효기간이 만료된 패널은 검사에 사용할 수 없습니다.'); return; }
     setShowResult(true);
   };
 

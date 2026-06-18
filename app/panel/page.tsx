@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ReagentPanel } from '@/app/types';
 import { getPanels, deletePanel } from '@/app/lib/storage';
-import { formatDate, today } from '@/app/lib/utils';
+import { formatDate, isExpired } from '@/app/lib/utils';
 
 export default function PanelListPage() {
   const router = useRouter();
@@ -24,12 +24,8 @@ export default function PanelListPage() {
 
   const goDetail = (id: string) => router.push(`/panel/${id}`);
 
-  // 유효기간 기준 상태 판별
-  // new Date('YYYY-MM-DD')는 UTC 기준으로 파싱되어 타임존 문제가 생기므로
-  // 날짜 문자열을 직접 비교한다 (expiryDate 형식: 'YYYY-MM-DD')
-  const isExpired = (panel: ReagentPanel) => {
-    return panel.expiryDate < today();
-  };
+  // 유효기간 기준 상태 판별 (공통 유틸 사용)
+  const isPanelExpired = (panel: ReagentPanel) => isExpired(panel.expiryDate);
 
   return (
     <div className="animate-screen-in">
@@ -43,7 +39,7 @@ export default function PanelListPage() {
           패널 관리
         </h1>
         <p className="max-w-[640px] text-[14.5px] leading-relaxed text-ink-2">
-          월별 시약 패널을 등록·갱신하고 유효기간을 추적합니다. 활성 패널 {panels.filter(p => !isExpired(p)).length}건.
+          월별 시약 패널을 등록·갱신하고 유효기간을 추적합니다. 활성 패널 {panels.filter(p => !isPanelExpired(p)).length}건.
         </p>
       </div>
 
@@ -54,10 +50,10 @@ export default function PanelListPage() {
             모두 ({panels.length})
           </span>
           <span className="rounded-lg border border-line bg-card-bg px-3 py-1.5 text-[12px] font-medium text-ink-3">
-            활성 ({panels.filter(p => !isExpired(p)).length})
+            활성 ({panels.filter(p => !isPanelExpired(p)).length})
           </span>
           <span className="rounded-lg border border-line bg-card-bg px-3 py-1.5 text-[12px] font-medium text-ink-3">
-            만료 ({panels.filter(p => isExpired(p)).length})
+            만료 ({panels.filter(p => isPanelExpired(p)).length})
           </span>
         </div>
         <Link
@@ -99,7 +95,7 @@ export default function PanelListPage() {
             </thead>
             <tbody>
               {panels.map(panel => {
-                const expired = isExpired(panel);
+                const expired = isPanelExpired(panel);
                 return (
                   <tr
                     key={panel.id}

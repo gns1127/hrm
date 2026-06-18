@@ -4,14 +4,15 @@ import { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { PanelCell } from '@/app/types';
 import { savePanel } from '@/app/lib/storage';
-import { generateId, today } from '@/app/lib/utils';
+import { generateId, today, todayPlusYears } from '@/app/lib/utils';
 import PanelEditor, { createEmptyCells, stripHiddenAntigens } from '@/app/components/PanelEditor';
 
 export default function NewPanelPage() {
   const router = useRouter();
   const [name, setName] = useState('');
   const [setId, setSetId] = useState('');
-  const [expiryDate, setExpiryDate] = useState('');
+  // 기본 유효기간: 등록일 기준 1년 뒤
+  const [expiryDate, setExpiryDate] = useState(todayPlusYears(1));
   const [cells, setCells] = useState<PanelCell[]>(createEmptyCells());
   const hiddenAntigensRef = useRef<Set<string>>(new Set());
 

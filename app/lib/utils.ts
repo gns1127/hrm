@@ -21,3 +21,20 @@ export function today(): string {
   const day = String(d.getDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
 }
+
+// 오늘로부터 N년 뒤 날짜 (YYYY-MM-DD, 로컬 시간 기준)
+// 새 패널 등록 시 기본 유효기간(등록일 +1년) 산출에 사용한다.
+export function todayPlusYears(years: number): string {
+  const d = new Date();
+  const y = d.getFullYear() + years;
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+// 유효기간 만료 여부 — 오늘보다 이전이면 만료
+// new Date('YYYY-MM-DD')는 UTC 기준으로 파싱되어 타임존 문제가 생기므로
+// 날짜 문자열을 직접 비교한다 (expiryDate 형식: 'YYYY-MM-DD').
+export function isExpired(expiryDate: string): boolean {
+  return expiryDate < today();
+}
